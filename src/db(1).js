@@ -1,0 +1,11 @@
+import { DatabaseSync } from 'node:sqlite';
+export const db = new DatabaseSync(process.env.DB_PATH || 'krik.db');
+db.exec(`PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT UNIQUE, pass TEXT, points INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS balls(seq INTEGER PRIMARY KEY AUTOINCREMENT, game INTEGER, data TEXT);
+CREATE TABLE IF NOT EXISTS predictions(user_id INTEGER, seq INTEGER, pick TEXT, correct INTEGER, PRIMARY KEY(user_id,seq));
+CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY, name TEXT, text TEXT, at INTEGER);`);
+export const q = (sql, ...a) => db.prepare(sql).all(...a);
+export const one = (sql, ...a) => db.prepare(sql).get(...a);
+export const run = (sql, ...a) => db.prepare(sql).run(...a);
+export const parse = r => ({ ...JSON.parse(r.data), seq: r.seq, game: r.game });
